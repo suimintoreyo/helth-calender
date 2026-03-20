@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  height    Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  records   Record[]
+  goal      Goal?
+}
+
+model Record {
+  id      String   @id @default(cuid())
+  userId  String
+  date    DateTime
+  weight  Float
+  bodyFat Float?
+  bmi     Float?
+  memo    String?
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Goal {
+  id           String @id @default(cuid())
+  userId       String @unique
+  targetWeight Float
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
